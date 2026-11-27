@@ -74,6 +74,11 @@ tbody tr:hover { background: #f8fafc; }
 .prov dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
 .prov dt { color: #5a6b84; }
 .prov dd { margin: 0; font-weight: 700; color: #14315c; text-align: right; }
+.latest-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; margin: 0 0 12px; }
+.latest-head h2 { font-size: 19px; margin: 0; color: #14315c; }
+.latest-head .unit { font-size: 13px; color: #5a6b84; }
+.kpis.latest { margin-bottom: 0; }
+.kpis.latest .kpi { border-top-color: #1f7a6d; }
 footer { max-width: 1080px; margin: 0 auto; padding: 0 16px 28px; font-size: 13px; color: #5a6b84; }
 @media (max-width: 760px) {
   .kpis { grid-template-columns: 1fr 1fr; }
