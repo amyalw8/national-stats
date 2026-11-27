@@ -5,7 +5,7 @@ import { YEARS, PROVINCES, perCapita } from './data.js';
 import { viewOverview, viewPopulation, viewEconomy, viewRegions, viewTrade } from './views.js';
 
 const app = document.getElementById('app');
-let year = 2024;
+let year = 2025;
 
 const ROUTES = {
   '/': () => viewOverview(year),
