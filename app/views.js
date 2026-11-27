@@ -2,7 +2,7 @@
 // main.js renders one view per hash route and wires the controls after render.
 import {
   YEARS, GDP, GDP_GROWTH, POPULATION, CPI, JOBLESS, EXPORTS, IMPORTS,
-  FACTS_2024, SECTORS_2024, PROVINCES, perCapita, NOTES,
+  FACTS_2025, SECTORS_2025, PROVINCES, perCapita, NOTES, LATEST_2026,
 } from './data.js';
 import { barChart, lineChart, groupedBars, donut, COLORS } from './charts.js';
 
@@ -17,39 +17,65 @@ function kpi(label, value, sub) {
   return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></div>`;
 }
 
+// 2026 so far: the newest quarterly and monthly figures, in their own block —
+// never mixed into the 2020–2025 annual series, whose coverage is different.
+function section2026() {
+  const L = LATEST_2026;
+  return `
+  <section class="card wide">
+    <div class="latest-head"><h2>2026 so far</h2><span class="unit">Quarterly and monthly figures — the newest data available</span></div>
+    <div class="kpis latest">
+      ${kpi('GDP', '¥' + L.gdpJanSepTrillion + ' trillion', 'Jan–Sep 2026, +' + L.gdpGrowthJanSep + '% (Q1 +' + L.gdpQ1 + '%, Q2 +' + L.gdpQ2 + '%, Q3 +' + L.gdpQ3 + '%; Q3 ¥' + L.gdpQ3Trillion + 'tn, +' + L.gdpQ3QoQ + '% on Q2)')}
+      ${kpi('Consumer prices', '+' + L.cpiJanSep + '%', 'CPI Jan–Sep 2026, core +' + L.coreCpiJanSep + '%; Oct +' + L.cpiOct + '%, core +' + L.coreCpiOct + '%')}
+      ${kpi('Unemployment', L.joblessJanSep + '%', 'surveyed urban, Jan–Sep average; Oct ' + L.joblessOct + '%, Jan–Oct avg ' + L.joblessJanOct + '%')}
+      ${kpi('Goods trade', '¥' + L.tradeJanOctTrillion + ' trillion', 'Jan–Oct 2026, +' + L.tradeGrowthJanOct + '% (exports +' + L.exportsGrowthJanOct + '%, imports +' + L.importsGrowthJanOct + '%)')}
+      ${kpi('Industry', '+' + L.industryOct + '%', 'industrial value added, Oct 2026')}
+      ${kpi('Retail sales', '¥' + L.retailOctTrillion + ' trillion', 'Oct 2026, +' + L.retailOctGrowth + '%; Jan–Oct ¥' + L.retailJanOctTrillion + 'tn, +' + L.retailJanOctGrowth + '%')}
+    </div>
+    <p class="note">October alone: goods trade ¥${L.tradeOctTrillion} trillion, +${L.tradeOctGrowth}% (exports +${L.exportsOctGrowth}%, imports +${L.importsOctGrowth}%); CPI flat month-on-month.</p>
+    <p class="note">Annual figures are the latest full year, 2025 (published February 2026); quarterly and
+    monthly figures run to October 2026. Sources: National Bureau of Statistics, releases of
+    19 October and 16 November 2026.</p>
+  </section>`;
+}
+
 export function viewOverview(year) {
   const i = YEARS.indexOf(year);
   const trade = EXPORTS[i] + IMPORTS[i];
+  const pcPublished = year === 2025 ? '¥99,665' : year === 2024 ? '¥95,749' : null;
+  const pcValue = pcPublished ?? ('¥' + Math.round(GDP[i] * 1e9 / (POPULATION[i] * 1e6)).toLocaleString('en-US'));
+  const pcSub = pcPublished ? 'NBS, ' + year : 'GDP ÷ population';
   return `
   <section class="hero">
     <h1>China in Numbers</h1>
-    <p class="lede">The country's economy and people, 2020–2024 — every figure published by the
+    <p class="lede">The country's economy and people, 2020–2025 — every figure published by the
     National Bureau of Statistics of China. Pick a year and the whole page follows it.</p>
     ${yearPicker(year)}
   </section>
+  ${section2026()}
   <section class="kpis">
     ${kpi('GDP', '¥' + GDP[i].toLocaleString('en-US') + ' bn', '+' + GDP_GROWTH[i] + '% real growth')}
     ${kpi('Population', (POPULATION[i] / 1000).toFixed(3) + ' bn', 'year end, mainland')}
-    ${kpi('Consumer prices', '+' + CPI[i] + '%', 'CPI, year on year')}
+    ${kpi('Consumer prices', CPI[i] === 0 ? '0.0%' : '+' + CPI[i] + '%', 'CPI, year on year')}
     ${kpi('Unemployment', JOBLESS[i] + '%', 'surveyed urban, average')}
     ${kpi('Goods trade', '¥' + trade.toLocaleString('en-US') + ' bn', 'exports + imports')}
-    ${kpi('GDP per person', year === 2024 ? '¥95,749' : '¥' + Math.round(GDP[i] * 1e9 / (POPULATION[i] * 1e6)).toLocaleString('en-US'), year === 2024 ? 'NBS, 2024' : 'GDP ÷ population')}
+    ${kpi('GDP per person', pcValue, pcSub)}
   </section>
   <section class="cards">
     <article class="card wide">
-      <h2>GDP, 2020–2024 <span class="unit">billion yuan, current prices</span></h2>
+      <h2>GDP, 2020–2025 <span class="unit">billion yuan, current prices</span></h2>
       ${barChart(GDP, YEARS.map(String), { highlight: i })}
       <p class="note">${NOTES.gdp}</p>
     </article>
     <article class="card">
-      <h2>2024 at a glance</h2>
+      <h2>2025 at a glance</h2>
       <ul class="facts">
-        <li><strong>¥134.91 trillion</strong> GDP — about $18.77 trillion, the world's second largest economy.</li>
-        <li><strong>1.408 billion</strong> people, down 1.39 million on 2023 — the third yearly fall in a row.</li>
-        <li><strong>67.0%</strong> of people live in cities; urban population 943.5 million.</li>
-        <li><strong>¥41,314</strong> disposable income per person, up 5.1% in real terms.</li>
-        <li><strong>706.5 million tonnes</strong> of grain — the first harvest above 700 million tonnes.</li>
-        <li><strong>12.89 million</strong> new-energy vehicles built, up 34.4% on 2023.</li>
+        <li><strong>¥140.19 trillion</strong> GDP — about $19.63 trillion, the world's second largest economy.</li>
+        <li><strong>1.405 billion</strong> people, down 3.39 million on 2024 — the fourth yearly fall in a row.</li>
+        <li><strong>67.9%</strong> of people live in cities; urban population 953.8 million.</li>
+        <li><strong>¥43,377</strong> disposable income per person, up 5.0% in real terms.</li>
+        <li><strong>714.9 million tonnes</strong> of grain — the second harvest above 700 million tonnes.</li>
+        <li><strong>16.52 million</strong> new-energy vehicles built, up 25.1% on 2024.</li>
       </ul>
     </article>
   </section>
@@ -62,8 +88,8 @@ export function viewOverview(year) {
         <a href="#/regions"><strong>Regions</strong><span>Twelve provinces side by side</span></a>
         <a href="#/trade"><strong>Trade &amp; prices</strong><span>Exports, imports, inflation and jobs</span></a>
       </div>
-      <p class="note">Source: National Bureau of Statistics of China, Statistical Communiqué on the 2024 National
-      Economic and Social Development (28 February 2025) and provincial statistical bureaus. Figures are
+      <p class="note">Source: National Bureau of Statistics of China, Statistical Communiqué on the 2025 National
+      Economic and Social Development (28 February 2026) and provincial statistical bureaus. Figures are
       preliminary where marked; Hong Kong, Macao and Taiwan are not included.</p>
     </article>
   </section>`;
@@ -75,7 +101,7 @@ export function viewPopulation() {
     <td class="num">${p.gdp.toLocaleString('en-US')}</td><td class="num">${perCapita(p).toLocaleString('en-US')}</td></tr>`).join('');
   return `
   <section class="hero slim"><h1>People</h1>
-  <p class="lede">1.408 billion people at the end of 2024 — fewer than the year before, and more urban than ever.</p></section>
+  <p class="lede">1.405 billion people at the end of 2025 — fewer than the year before, and more urban than ever.</p></section>
   <section class="cards">
     <article class="card wide">
       <h2>Population at year end <span class="unit">million</span></h2>
@@ -83,18 +109,18 @@ export function viewPopulation() {
       <p class="note">${NOTES.population}</p>
     </article>
     <article class="card">
-      <h2>Births and deaths, 2024</h2>
+      <h2>Births and deaths, 2025</h2>
       <ul class="facts">
-        <li><strong>9.54 million</strong> babies born — 520,000 more than in 2023.</li>
-        <li><strong>10.93 million</strong> deaths — the third year deaths outnumbered births.</li>
-        <li><strong>67.0%</strong> urban share, up from 66.2% in 2023.</li>
-        <li><strong>943.5 million</strong> people live in cities; 464.8 million in the countryside.</li>
-        <li><strong>~153</strong> people per square kilometre on average.</li>
+        <li><strong>7.92 million</strong> babies born — 1.62 million fewer than in 2024.</li>
+        <li><strong>11.31 million</strong> deaths — the fourth year deaths outnumbered births.</li>
+        <li><strong>67.9%</strong> urban share, up from 67.0% in 2024.</li>
+        <li><strong>953.8 million</strong> people live in cities; 451.1 million in the countryside.</li>
+        <li><strong>~146</strong> people per square kilometre on average.</li>
       </ul>
     </article>
   </section>
   <section class="card wide">
-    <h2>Provinces by population, 2024</h2>
+    <h2>Provinces by population, 2025</h2>
     <div class="toolbar"><input id="q" type="search" placeholder="Search a province…" aria-label="Search provinces">
     <span class="hint">Click a column heading to sort.</span></div>
     <div class="table-wrap"><table id="provTable">
@@ -115,27 +141,27 @@ export function viewEconomy(year) {
     <td class="num">${perCapita(p).toLocaleString('en-US')}</td></tr>`).join('');
   return `
   <section class="hero slim"><h1>Economy</h1>
-  <p class="lede">GDP grew 5.0% in 2024 to ¥134.91 trillion. Services are now well over half of the economy.</p>
+  <p class="lede">GDP grew 5.0% in 2025 to ¥140.19 trillion. Services are now well over half of the economy.</p>
   ${yearPicker(year)}</section>
   <section class="cards">
     <article class="card wide">
-      <h2>GDP and real growth, 2020–2024</h2>
+      <h2>GDP and real growth, 2020–2025</h2>
       ${barChart(GDP, YEARS.map((y) => y + ' (+' + GDP_GROWTH[YEARS.indexOf(y)] + '%)'), { highlight: i })}
       <p class="note">${NOTES.gdp} Growth rates are at constant prices.</p>
     </article>
     <article class="card">
-      <h2>What makes up GDP, 2024</h2>
-      ${donut(SECTORS_2024.map((s) => ({ name: s.name, value: s.share, color: s.name.startsWith('Primary') ? COLORS.TEAL : s.name.startsWith('Secondary') ? COLORS.NAVY : COLORS.AMBER })))}
+      <h2>What makes up GDP, 2025</h2>
+      ${donut(SECTORS_2025.map((s) => ({ name: s.name, value: s.share, color: s.name.startsWith('Primary') ? COLORS.TEAL : s.name.startsWith('Secondary') ? COLORS.NAVY : COLORS.AMBER })))}
       <ul class="facts">
-        <li>Primary: <strong>¥9,141 bn</strong>, +3.5%</li>
-        <li>Secondary: <strong>¥49,209 bn</strong>, +5.3%</li>
-        <li>Services: <strong>¥76,559 bn</strong>, +5.0%</li>
-        <li>R&amp;D spending: <strong>¥3,613 bn</strong>, 2.68% of GDP</li>
+        <li>Primary: <strong>¥9,335 bn</strong>, +3.9%</li>
+        <li>Secondary: <strong>¥49,965 bn</strong>, +4.5%</li>
+        <li>Services: <strong>¥80,888 bn</strong>, +5.4%</li>
+        <li>R&amp;D spending: <strong>¥3,926 bn</strong>, 2.80% of GDP</li>
       </ul>
     </article>
   </section>
   <section class="card wide">
-    <h2>Provincial GDP ranking, 2024</h2>
+    <h2>Provincial GDP ranking, 2025</h2>
     <div class="toolbar">
       <div class="filters" role="group" aria-label="Filter by region">
         <button data-region="All" class="on">All regions</button>
@@ -150,8 +176,8 @@ export function viewEconomy(year) {
       <th data-sort="gdp" class="num">GDP (¥bn)</th><th data-sort="pop" class="num">Population (m)</th>
       <th data-sort="pc" class="num">GDP per person (¥)</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
-    <p class="note">Preliminary gross regional product, provincial statistical bureaus. Guangdong ¥14.16 trillion,
-    Jiangsu ¥13.70 trillion — together a fifth of the national economy.</p>
+    <p class="note">Preliminary gross regional product, provincial statistical bureaus. Guangdong ¥14.58 trillion,
+    Jiangsu ¥14.24 trillion — together a fifth of the national economy.</p>
   </section>`;
 }
 
@@ -163,7 +189,7 @@ export function viewRegions() {
         <div><dt>GDP</dt><dd>¥${p.gdp.toLocaleString('en-US')} bn</dd></div>
         <div><dt>Population</dt><dd>${p.pop.toFixed(2)} million</dd></div>
         <div><dt>GDP per person</dt><dd>¥${perCapita(p).toLocaleString('en-US')}</dd></div>
-        <div><dt>Share of national GDP</dt><dd>${(p.gdp / FACTS_2024.gdpTrillion / 10).toFixed(1)}%</dd></div>
+        <div><dt>Share of national GDP</dt><dd>${(p.gdp / FACTS_2025.gdpTrillion / 10).toFixed(1)}%</dd></div>
       </dl>
     </article>`).join('');
   return `
@@ -178,10 +204,10 @@ export function viewRegions() {
         <button data-region="Central">Central</button>
         <button data-region="West">West</button>
       </div>
-      <span class="hint">Guangdong alone is 10.5% of national GDP; the twelve shown here are 68% of it.</span>
+      <span class="hint">Guangdong alone is 10.4% of national GDP; the twelve shown here are 68.5% of it.</span>
     </div>
     <div class="prov-grid">${cards}</div>
-    <p class="note">GDP and year-end population, 2024, preliminary. Regions follow the NBS four-region split
+    <p class="note">GDP and year-end population, 2025, preliminary. Regions follow the NBS four-region split
     (East, Central, West, Northeast); no northeastern province is in this dozen.</p>
   </section>`;
 }
@@ -189,8 +215,8 @@ export function viewRegions() {
 export function viewTrade() {
   return `
   <section class="hero slim"><h1>Trade &amp; prices</h1>
-  <p class="lede">Goods trade hit ¥43.85 trillion in 2024, with a surplus of ¥7.06 trillion — while consumer
-  prices barely moved.</p></section>
+  <p class="lede">Goods trade hit ¥45.47 trillion in 2025, with a surplus of ¥8.51 trillion — while consumer
+  prices were flat.</p></section>
   <section class="cards">
     <article class="card wide">
       <h2>Exports and imports <span class="unit">billion yuan</span></h2>
@@ -198,12 +224,12 @@ export function viewTrade() {
       <p class="note">${NOTES.trade}</p>
     </article>
     <article class="card">
-      <h2>2024 in trade</h2>
+      <h2>2025 in trade</h2>
       <ul class="facts">
-        <li>Exports <strong>¥25.45 trillion</strong>, +7.1%</li>
-        <li>Imports <strong>¥18.39 trillion</strong>, +2.3%</li>
-        <li>Surplus <strong>¥7.06 trillion</strong> — about $992 billion</li>
-        <li>New-energy vehicle exports are counted in the total; 12.89 million NEVs were built in 2024.</li>
+        <li>Exports <strong>¥26.99 trillion</strong>, +6.1%</li>
+        <li>Imports <strong>¥18.48 trillion</strong>, +0.5%</li>
+        <li>Surplus <strong>¥8.51 trillion</strong> — about $1.19 trillion</li>
+        <li>New-energy vehicle exports are counted in the total; 16.52 million NEVs were built in 2025.</li>
       </ul>
     </article>
   </section>
@@ -211,20 +237,20 @@ export function viewTrade() {
     <article class="card">
       <h2>Consumer prices <span class="unit">CPI, %</span></h2>
       ${lineChart(CPI, YEARS.map(String), { unit: '%' })}
-      <p class="note">CPI rose 0.2% in both 2023 and 2024 — the lowest since 2009.</p>
+      <p class="note">CPI was flat in 2025 (0.0%), after +0.2% in both 2023 and 2024.</p>
     </article>
     <article class="card">
       <h2>Unemployment <span class="unit">surveyed urban, %</span></h2>
       ${lineChart(JOBLESS, YEARS.map(String), { unit: '%' })}
-      <p class="note">12.56 million new urban jobs were created in 2024; the average surveyed rate was 5.1%.</p>
+      <p class="note">12.67 million new urban jobs were created in 2025; the average surveyed rate was 5.2%.</p>
     </article>
     <article class="card">
-      <h2>Incomes, 2024</h2>
+      <h2>Incomes, 2025</h2>
       <ul class="facts">
-        <li>Per person: <strong>¥41,314</strong>, +5.1% real</li>
-        <li>Urban residents: <strong>¥54,188</strong></li>
-        <li>Rural residents: <strong>¥23,119</strong></li>
-        <li>Urban income is <strong>2.34×</strong> rural income</li>
+        <li>Per person: <strong>¥43,377</strong>, +5.0% real</li>
+        <li>Urban residents: <strong>¥56,502</strong></li>
+        <li>Rural residents: <strong>¥24,456</strong></li>
+        <li>Urban income is <strong>2.31×</strong> rural income</li>
       </ul>
       <p class="note">${NOTES.income}</p>
     </article>
