@@ -4,6 +4,9 @@ import {
   YEARS, GDP, GDP_GROWTH, POPULATION, CPI, JOBLESS, EXPORTS, IMPORTS,
   FACTS_2025, SECTORS_2025, PROVINCES, PARTNERS_2025, BELT_ROAD_2025,
   perCapita, NOTES, LATEST_2026,
+  US_GDP_USD_BN, US_GDP_PC_USD, US_POP_M, US_CPI, US_JOBLESS,
+  US_EXPORTS_BN, US_IMPORTS_BN,
+  FISCAL_REVENUE_BN, FISCAL_EXPENDITURE_BN, M2_TN, FX_RESERVES_BN,
 } from './data.js';
 import { barChart, lineChart, groupedBars, donut, stackedBar, COLORS } from './charts.js';
 
@@ -65,6 +68,10 @@ export function viewOverview(year) {
     ${kpi('Goods trade', '¥' + trade.toLocaleString('en-US') + ' bn', 'exports + imports')}
     ${kpi('GDP per person', pcValue, pcSub)}
   </section>
+  <div class="toolbar">
+    <button class="btn" data-csv="annual">Download data (CSV)</button>
+    <span class="hint">The 2015–2025 annual series as a spreadsheet file — the same figures as on this page.</span>
+  </div>
   <section class="cards">
     <article class="card wide">
       <h2>GDP, 2015–2025 <span class="unit">billion yuan, current prices</span></h2>
@@ -91,6 +98,7 @@ export function viewOverview(year) {
         <a href="#/economy"><strong>Economy</strong><span>Growth, sectors and the provincial ranking</span></a>
         <a href="#/regions"><strong>Regions</strong><span>All thirty-one provinces side by side</span></a>
         <a href="#/trade"><strong>Trade &amp; prices</strong><span>Exports, imports, partners, inflation and jobs</span></a>
+        <a href="#/compare"><strong>China vs the United States</strong><span>The two largest economies side by side, 2015–2025</span></a>
       </div>
       <p class="note">Source: National Bureau of Statistics of China, Statistical Communiqué on the 2025 National
       Economic and Social Development (28 February 2026) and provincial statistical bureaus. Figures are
@@ -147,7 +155,8 @@ export function viewPopulation() {
   <section class="card wide">
     <h2>Provinces by population, 2025</h2>
     <div class="toolbar"><input id="q" type="search" placeholder="Search a province…" aria-label="Search provinces">
-    <span class="hint">Click a column heading to sort. All 31 provinces.</span></div>
+    <span class="hint">Click a column heading to sort. All 31 provinces.</span>
+    <button class="btn" data-csv="provinces">Download table (CSV)</button></div>
     <div class="table-wrap"><table id="provTable">
       <thead><tr><th data-sort="rank">#</th><th data-sort="name">Province</th><th data-sort="region">Region</th>
       <th data-sort="pop" class="num">Population (m)</th><th data-sort="gdp" class="num">GDP (¥bn)</th>
@@ -191,6 +200,43 @@ export function viewEconomy(year) {
       </ul>
     </article>
   </section>
+  <section class="cards">
+    <article class="card wide">
+      <h2>Public money: the budget, the money supply and the reserves</h2>
+      ${groupedBars(FISCAL_REVENUE_BN, FISCAL_EXPENDITURE_BN, YEARS.map(String), { aLabel: 'Revenue', bLabel: 'Spending' })}
+      <p class="note">General public budget revenue and spending, billion yuan. Spending has
+      exceeded revenue every year since 2015; the gap widened to ¥7.14 trillion in 2025.</p>
+    </article>
+    <article class="card">
+      <h2>Broad money (M2) <span class="unit">trillion yuan, year end</span></h2>
+      ${lineChart(M2_TN, YEARS.map(String), { unit: '' })}
+      <p class="note">M2 was ¥340.29 trillion at the end of 2025, up 8.5% on the year — about
+      2.4 times GDP.</p>
+    </article>
+    <article class="card">
+      <h2>Foreign-exchange reserves <span class="unit">billion US dollars, year end</span></h2>
+      ${lineChart(FX_RESERVES_BN, YEARS.map(String), { unit: '' })}
+      <p class="note">Reserves fell from $3.33 trillion in 2015 to $3.01 trillion in 2016, then
+      held above $3 trillion every year since — $3.36 trillion at the end of 2025, still the
+      world's largest stockpile.</p>
+    </article>
+    <article class="card wide">
+      <h2>The public finances, year by year</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="nosort">Year</th><th class="num nosort">Revenue (¥bn)</th>
+        <th class="num nosort">Spending (¥bn)</th><th class="num nosort">Gap (¥bn)</th>
+        <th class="num nosort">M2 (¥tn)</th><th class="num nosort">FX reserves ($bn)</th></tr></thead>
+        <tbody>${YEARS.map((y, j) => `
+        <tr><td>${y}</td><td class="num">${FISCAL_REVENUE_BN[j].toLocaleString('en-US')}</td>
+        <td class="num">${FISCAL_EXPENDITURE_BN[j].toLocaleString('en-US')}</td>
+        <td class="num">${(FISCAL_EXPENDITURE_BN[j] - FISCAL_REVENUE_BN[j]).toLocaleString('en-US')}</td>
+        <td class="num">${M2_TN[j].toFixed(2)}</td><td class="num">${FX_RESERVES_BN[j].toLocaleString('en-US')}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <p class="note">${NOTES.fiscal} The gap is spending minus revenue (before transfers from
+      other budgets, which partly cover it). 2025 revenue and spending are the executive accounts
+      published in the budget report of March 2026.</p>
+    </article>
+  </section>
   <section class="card wide">
     <h2>Provincial GDP ranking, 2025</h2>
     <div class="toolbar">
@@ -202,6 +248,7 @@ export function viewEconomy(year) {
         <button data-region="Northeast">Northeast</button>
       </div>
       <span class="hint">Click a column heading to sort. Guangdong has led every year since 1989.</span>
+      <button class="btn" data-csv="provinces">Download table (CSV)</button>
     </div>
     <div class="table-wrap"><table id="provTable">
       <thead><tr><th data-sort="rank">#</th><th data-sort="name">Province</th><th data-sort="region">Region</th>
@@ -224,11 +271,18 @@ export function viewRegions() {
         <div><dt>GDP per person</dt><dd>¥${perCapita(p).toLocaleString('en-US')}</dd></div>
         <div><dt>Share of national GDP</dt><dd>${(p.gdp / FACTS_2025.gdpTrillion / 10).toFixed(1)}%</dd></div>
       </dl>
+      <label class="pick"><input type="checkbox" class="cmp" value="${p.name}"> Compare this province</label>
     </article>`).join('');
   return `
   <section class="hero slim"><h1>Regions</h1>
   <p class="lede">All thirty-one provinces side by side — the east earns the most, the centre holds the most
   people, the west is catching up fastest, and the northeast is restructuring.</p></section>
+  <section class="card wide">
+    <h2>Compare provinces</h2>
+    <p class="lede" style="margin-bottom:8px">Tick any two or three provinces below to compare them side by side.</p>
+    <div id="provCompare"><p class="note" style="margin-top:0">Nothing picked yet — tick two or three
+    “Compare this province” boxes and the comparison appears here.</p></div>
+  </section>
   <section class="card wide">
     <div class="toolbar">
       <div class="filters" role="group" aria-label="Filter by region">
@@ -299,6 +353,140 @@ export function viewTrade() {
         <li>Urban income is <strong>2.31×</strong> rural income</li>
       </ul>
       <p class="note">${NOTES.income}</p>
+    </article>
+  </section>`;
+}
+
+function dash(v) {
+  return v === null || v === undefined ? '—' : v;
+}
+
+function cnPc(i) {
+  if (i === 10) return 99665;
+  if (i === 9) return 95749;
+  return Math.round((GDP[i] * 1e9) / (POPULATION[i] * 1e6));
+}
+
+// China vs the United States, 2015–2025. China in yuan (except the one dollar
+// figure the NBS publishes, 2025 GDP), the United States in dollars, from the
+// World Bank's World Development Indicators. Nothing is converted.
+export function viewCompare(year) {
+  const i = YEARS.indexOf(year);
+  const usGdpTn = (US_GDP_USD_BN[i] / 1000).toFixed(2);
+  const cnGdpTn = (GDP[i] / 1000).toFixed(2);
+  const usTrade = US_EXPORTS_BN[i] === null ? null : US_EXPORTS_BN[i] + US_IMPORTS_BN[i];
+  const gdpRows = YEARS.map((y, j) => `
+    <tr><td>${y}</td><td class="num">${GDP[j].toLocaleString('en-US')}</td>
+    <td class="num">${j === 10 ? FACTS_2025.gdpUsdTrillion.toFixed(2) : '—'}</td>
+    <td class="num">${US_GDP_USD_BN[j].toLocaleString('en-US')}</td></tr>`).join('');
+  const pcRows = YEARS.map((y, j) => `
+    <tr><td>${y}</td><td class="num">${cnPc(j).toLocaleString('en-US')}</td>
+    <td class="num">${US_GDP_PC_USD[j].toLocaleString('en-US')}</td></tr>`).join('');
+  const popRows = YEARS.map((y, j) => `
+    <tr><td>${y}</td><td class="num">${POPULATION[j].toFixed(2)}</td>
+    <td class="num">${US_POP_M[j].toFixed(2)}</td></tr>`).join('');
+  const cpiRows = YEARS.map((y, j) => `
+    <tr><td>${y}</td><td class="num">${CPI[j] === 0 ? '0.0' : '+' + CPI[j]}</td>
+    <td class="num">${US_CPI[j] === null ? '—' : '+' + US_CPI[j].toFixed(2)}</td></tr>`).join('');
+  const jobRows = YEARS.map((y, j) => `
+    <tr><td>${y}</td><td class="num">${JOBLESS[j] === null ? '—' : JOBLESS[j].toFixed(1)}</td>
+    <td class="num">${US_JOBLESS[j].toFixed(2)}</td></tr>`).join('');
+  const tradeRows = YEARS.map((y, j) => `
+    <tr><td>${y}</td><td class="num">${EXPORTS[j].toLocaleString('en-US')}</td>
+    <td class="num">${IMPORTS[j].toLocaleString('en-US')}</td>
+    <td class="num">${dash(US_EXPORTS_BN[j] === null ? null : US_EXPORTS_BN[j].toLocaleString('en-US'))}</td>
+    <td class="num">${dash(US_IMPORTS_BN[j] === null ? null : US_IMPORTS_BN[j].toLocaleString('en-US'))}</td></tr>`).join('');
+  return `
+  <section class="hero slim"><h1>China vs the United States</h1>
+  <p class="lede">The world's two largest economies, side by side, 2015–2025. China is shown in
+  yuan and the United States in dollars — the two are not converted into each other, because no
+  official conversion is published for most years. Pick a year and the headline figures follow it.</p>
+  ${yearPicker(year)}</section>
+  <section class="kpis">
+    ${kpi('GDP', '¥' + cnGdpTn + ' tn', 'China — US $' + usGdpTn + ' tn' + (i === 10 ? ' (China: $19.63 tn)' : ''))}
+    ${kpi('GDP per person', '¥' + cnPc(i).toLocaleString('en-US'), 'China — US $' + US_GDP_PC_USD[i].toLocaleString('en-US'))}
+    ${kpi('Population', POPULATION[i].toFixed(2) + ' m', 'China — US ' + US_POP_M[i].toFixed(2) + ' m')}
+    ${kpi('Consumer prices', CPI[i] === 0 ? '0.0%' : '+' + CPI[i] + '%', 'China — US ' + (US_CPI[i] === null ? 'not yet published' : '+' + US_CPI[i].toFixed(2) + '%'))}
+    ${kpi('Unemployment', JOBLESS[i] === null ? '—' : JOBLESS[i] + '%', 'China — US ' + US_JOBLESS[i].toFixed(2) + '%')}
+    ${kpi('Goods & services trade', '¥' + (EXPORTS[i] + IMPORTS[i]).toLocaleString('en-US') + ' bn', 'China, goods only — US ' + (usTrade === null ? 'not yet published' : '$' + usTrade.toLocaleString('en-US') + ' bn, goods & services'))}
+  </section>
+  <section class="cards">
+    <article class="card wide">
+      <h2>GDP <span class="unit">China: billion yuan · United States: billion US dollars</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="nosort">Year</th><th class="num nosort">China GDP (¥bn)</th>
+        <th class="num nosort">China GDP ($tn)</th><th class="num nosort">US GDP ($bn)</th></tr></thead>
+        <tbody>${gdpRows}</tbody></table></div>
+      <p class="note">The NBS publishes China's GDP in dollars only for 2025 ($19.63 trillion). In
+      yuan, China's economy was 63.4% of America's in 2025 at the published dollar figures
+      ($19.63tn of $30.77tn). China's GDP is the revised series after the fifth national
+      economic census.</p>
+    </article>
+    <article class="card">
+      <h2>GDP per person <span class="unit">China: yuan · US: dollars</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="nosort">Year</th><th class="num nosort">China (¥)</th><th class="num nosort">US ($)</th></tr></thead>
+        <tbody>${pcRows}</tbody></table></div>
+      <p class="note">China's 2025 and 2024 figures are the published NBS values (¥99,665 and
+      ¥95,749); other years are GDP divided by population.</p>
+    </article>
+    <article class="card">
+      <h2>Population <span class="unit">million</span></h2>
+      ${groupedBars(POPULATION, US_POP_M, YEARS.map(String), { aLabel: 'China', bLabel: 'US' })}
+      <p class="note">China's population peaked in 2021 and has fallen every year since; the
+      United States is still growing, by about 1.8 million people in 2025.</p>
+    </article>
+  </section>
+  <section class="cards">
+    <article class="card wide">
+      <h2>Population, year by year <span class="unit">million</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="nosort">Year</th><th class="num nosort">China</th><th class="num nosort">United States</th></tr></thead>
+        <tbody>${popRows}</tbody></table></div>
+      <p class="note">China counts people at year end; the US figure is the World Bank midyear
+      estimate. China is about four times as populous — 1,404.89 million against 341.78 million
+      in 2025.</p>
+    </article>
+    <article class="card">
+      <h2>Consumer prices <span class="unit">CPI, % year on year</span></h2>
+      ${groupedBars(CPI.slice(0, 10), US_CPI.slice(0, 10), YEARS.slice(0, 10).map(String), { aLabel: 'China', bLabel: 'US' })}
+      <p class="note">US inflation peaked at 8.0% in 2022 while China's stayed under 3% every year;
+      China's CPI was flat in 2025. The chart stops at 2024: the US 2025 figure is not yet
+      published in WDI.</p>
+    </article>
+    <article class="card">
+      <h2>Unemployment <span class="unit">% of labour force</span></h2>
+      ${groupedBars(JOBLESS.slice(3), US_JOBLESS.slice(3), YEARS.slice(3).map(String), { aLabel: 'China', bLabel: 'US' })}
+      <p class="note">China's surveyed urban rate (from 2018) against the US modelled ILO estimate.
+      US unemployment spiked to 8.06% in 2020; China's surveyed rate never passed 5.6%.</p>
+    </article>
+  </section>
+  <section class="cards">
+    <article class="card wide">
+      <h2>Consumer prices, year by year <span class="unit">% year on year</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="nosort">Year</th><th class="num nosort">China</th><th class="num nosort">United States</th></tr></thead>
+        <tbody>${cpiRows}</tbody></table></div>
+      <p class="note">“—” means not yet published in the World Bank's World Development Indicators.</p>
+    </article>
+    <article class="card wide">
+      <h2>Unemployment, year by year <span class="unit">% of labour force</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="nosort">Year</th><th class="num nosort">China (surveyed urban)</th><th class="num nosort">United States (ILO estimate)</th></tr></thead>
+        <tbody>${jobRows}</tbody></table></div>
+      <p class="note">China's surveyed urban rate starts in 2018; the older registered urban rate was
+      4.05% in 2015, 4.02% in 2016 and 3.90% in 2017. The two rates are measured differently,
+      so the gap is indicative, not exact.</p>
+    </article>
+    <article class="card wide">
+      <h2>Trade <span class="unit">China: billion yuan, goods only · US: billion dollars, goods and services</span></h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="nosort">Year</th><th class="num nosort">China exports</th><th class="num nosort">China imports</th>
+        <th class="num nosort">US exports</th><th class="num nosort">US imports</th></tr></thead>
+        <tbody>${tradeRows}</tbody></table></div>
+      <p class="note">${NOTES.compare} In 2024 the United States ran a goods-and-services deficit
+      of $0.90 trillion (imports $4.11tn against exports $3.22tn); China's 2025 goods surplus was
+      ¥8.51 trillion.</p>
     </article>
   </section>`;
 }
