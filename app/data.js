@@ -1,26 +1,30 @@
 // China in Numbers — the figures behind the site.
 // Every number below is a published figure from the National Bureau of
-// Statistics of China (NBS) statistical communiqués and releases, plus the
-// provincial statistical bureaus for the provincial table.
-// 2025 is preliminary; 2020-2023 GDP is revised after the fifth national
-// economic census. Hong Kong, Macao and Taiwan are not included.
+// Statistics of China (NBS) statistical communiqués and releases, the General
+// Administration of Customs for trade, and the provincial statistical bureaus
+// for the provincial table.
+// 2025 is preliminary. Annual GDP for 2015–2024 is the series revised after
+// the fifth national economic census (December 2024); growth rates are the
+// revised ones too. Hong Kong, Macao and Taiwan are not included.
 // Units are stated next to each series; nothing here is invented.
 
-export const YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
+export const YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 
 // GDP at current prices, billion yuan.
-export const GDP = [103486.8, 117382.3, 123402.9, 129427.2, 134908.4, 140187.9];
-// Real GDP growth, % year on year.
-export const GDP_GROWTH = [2.2, 8.6, 3.0, 5.2, 5.0, 5.0];
+export const GDP = [70251.2, 76119.3, 84738.3, 93601.0, 100587.2, 103486.8, 117382.3, 123402.9, 129427.2, 134806.6, 140187.9];
+// Real GDP growth, % year on year (revised series, fifth economic census).
+export const GDP_GROWTH = [7.0, 6.8, 6.9, 6.8, 6.1, 2.3, 8.6, 3.1, 5.4, 5.0, 5.0];
 // Population at year end, million.
-export const POPULATION = [1411.78, 1412.6, 1411.75, 1409.67, 1408.28, 1404.89];
+export const POPULATION = [1374.62, 1382.71, 1390.08, 1395.38, 1400.05, 1411.78, 1412.6, 1411.75, 1409.67, 1408.28, 1404.89];
 // Consumer prices, % year on year.
-export const CPI = [2.5, 0.9, 2.0, 0.2, 0.2, 0.0];
-// Surveyed urban unemployment rate, annual average, %.
-export const JOBLESS = [5.6, 5.1, 5.6, 5.2, 5.1, 5.2];
+export const CPI = [1.4, 2.0, 1.6, 2.1, 2.9, 2.5, 0.9, 2.0, 0.2, 0.2, 0.0];
+// Surveyed urban unemployment rate, annual average, %. The surveyed rate
+// starts in 2018; 2015–2017 are null (the older registered urban rate was
+// 4.05% in 2015, 4.02% in 2016 and 3.90% in 2017).
+export const JOBLESS = [null, null, null, 4.9, 5.2, 5.6, 5.1, 5.6, 5.2, 5.1, 5.2];
 // Goods exports and imports, billion yuan.
-export const EXPORTS = [17933, 21735, 23965, 23773, 25455, 26990];
-export const IMPORTS = [14224, 17365, 18100, 17985, 18394, 18480];
+export const EXPORTS = [14117, 13842, 15330, 16424, 17234, 17933, 21735, 23965, 23773, 25455, 26990];
+export const IMPORTS = [10434, 10497, 12456, 14091, 14314, 14224, 17365, 18100, 17985, 18394, 18480];
 
 // 2025 in more detail (preliminary, NBS statistical communiqué, Feb 2026).
 export const FACTS_2025 = {
@@ -32,6 +36,17 @@ export const FACTS_2025 = {
   deathsMillion: 11.31,
   urbanShare: 67.89,
   urbanPopulationMillion: 953.8,
+  ruralPopulationMillion: 451.09,
+  maleMillion: 716.85,
+  femaleMillion: 688.04,
+  age015Million: 230.15,
+  age015Share: 16.4,
+  age1659Million: 851.36,
+  age1659Share: 60.6,
+  age60plusMillion: 323.38,
+  age60plusShare: 23.0,
+  age65plusMillion: 223.65,
+  age65plusShare: 15.9,
   perCapitaGdpYuan: 99665,
   cpi: 0.0,
   jobless: 5.2,
@@ -52,8 +67,19 @@ export const SECTORS_2025 = [
   { name: 'Tertiary (services)', value: 80887.9, share: 57.7, growth: 5.4 },
 ];
 
+// Biggest trading partners, 2025 (billion yuan, General Administration of
+// Customs, January 2026). ASEAN is the largest partner for the sixth year
+// running; the United States fell to third, down 18.2% on 2024.
+export const PARTNERS_2025 = [
+  { name: 'ASEAN', total: 7.55, exports: 4.76, imports: 2.79, share: 16.6 },
+  { name: 'European Union', total: 5.93, exports: 4.01, imports: 1.92, share: 13.0 },
+  { name: 'United States', total: 4.01, exports: 3.01, imports: 1.00, share: 8.8 },
+];
+export const BELT_ROAD_2025 = { total: 23.6, share: 51.9, growth: 6.3 };
+
 // Provincial GDP (billion yuan, preliminary) and year-end population
-// (million), 2025, from the provincial statistical bureaus via NBS.
+// (million), 2025 — all 31 provinces, from the provincial statistical
+// bureaus via NBS. Regions follow the NBS four-region split.
 export const PROVINCES = [
   { name: 'Guangdong', region: 'East', gdp: 14584.7, pop: 128.59 },
   { name: 'Jiangsu', region: 'East', gdp: 14235.2, pop: 85.18 },
@@ -62,11 +88,30 @@ export const PROVINCES = [
   { name: 'Sichuan', region: 'West', gdp: 6766.5, pop: 83.18 },
   { name: 'Henan', region: 'Central', gdp: 6663.3, pop: 97.44 },
   { name: 'Hubei', region: 'Central', gdp: 6266.1, pop: 58.11 },
-  { name: 'Fujian', region: 'East', gdp: 6019.9, pop: 41.9 },
+  { name: 'Fujian', region: 'East', gdp: 6019.9, pop: 41.90 },
   { name: 'Shanghai', region: 'East', gdp: 5670.9, pop: 24.85 },
-  { name: 'Hunan', region: 'Central', gdp: 5530.9, pop: 65.13 },
+  { name: 'Hunan', region: 'Central', gdp: 5530.9, pop: 64.92 },
   { name: 'Anhui', region: 'Central', gdp: 5298.9, pop: 60.82 },
-  { name: 'Beijing', region: 'East', gdp: 5207.3, pop: 21.83 },
+  { name: 'Beijing', region: 'East', gdp: 5207.3, pop: 21.80 },
+  { name: 'Hebei', region: 'East', gdp: 4930.5, pop: 73.54 },
+  { name: 'Shaanxi', region: 'West', gdp: 3655.1, pop: 39.36 },
+  { name: 'Jiangxi', region: 'Central', gdp: 3602.0, pop: 44.74 },
+  { name: 'Chongqing', region: 'West', gdp: 3375.8, pop: 31.87 },
+  { name: 'Liaoning', region: 'Northeast', gdp: 3318.3, pop: 41.31 },
+  { name: 'Yunnan', region: 'West', gdp: 3276.6, pop: 46.44 },
+  { name: 'Guangxi', region: 'West', gdp: 2972.7, pop: 49.89 },
+  { name: 'Inner Mongolia', region: 'West', gdp: 2671.0, pop: 23.74 },
+  { name: 'Shanxi', region: 'Central', gdp: 2549.6, pop: 34.24 },
+  { name: 'Guizhou', region: 'West', gdp: 2356.2, pop: 38.57 },
+  { name: 'Xinjiang', region: 'West', gdp: 2146.2, pop: 26.39 },
+  { name: 'Tianjin', region: 'East', gdp: 1854.0, pop: 13.63 },
+  { name: 'Heilongjiang', region: 'Northeast', gdp: 1687.8, pop: 30.01 },
+  { name: 'Jilin', region: 'Northeast', gdp: 1497.4, pop: 22.97 },
+  { name: 'Gansu', region: 'West', gdp: 1369.8, pop: 24.43 },
+  { name: 'Hainan', region: 'East', gdp: 810.9, pop: 10.55 },
+  { name: 'Ningxia', region: 'West', gdp: 569.6, pop: 7.32 },
+  { name: 'Qinghai', region: 'West', gdp: 412.2, pop: 5.92 },
+  { name: 'Tibet', region: 'West', gdp: 303.2, pop: 3.74 },
 ];
 
 // Per-capita GDP of a province, yuan, from its GDP and population.
@@ -75,7 +120,7 @@ export function perCapita(p) {
 }
 
 // The newest quarterly and monthly figures, 2026 so far (NBS releases of
-// 19 October and 16 November 2026). Kept separate from the 2020–2025 annual
+// 19 October and 16 November 2026). Kept separate from the 2015–2025 annual
 // series: the coverage is different, so they are shown in their own block.
 export const LATEST_2026 = {
   gdpJanSepTrillion: 107.11,
@@ -111,8 +156,11 @@ export const LATEST_2026 = {
 
 // Short notes the site shows beside the figures.
 export const NOTES = {
-  gdp: 'GDP at current prices. 2025 is preliminary; 2020–2023 revised after the fifth national economic census.',
+  gdp: 'GDP at current prices. 2025 is preliminary; 2015–2024 is the series revised after the fifth national economic census, so 2024 GDP is ¥134,806.6bn on the revised basis and growth rates are the revised ones (2023: 5.4%, 2022: 3.1%, 2020: 2.3%).',
   population: 'Mainland population at year end. It has fallen for four years running: −0.85m in 2022, −2.08m in 2023, −1.39m in 2024, −3.39m in 2025.',
+  age: 'Age structure at the end of 2025 (NBS communiqué, Table 1): 0–15: 230.15m (16.4%), 16–59: 851.36m (60.6%), 60 and over: 323.38m (23.0%), of which 65 and over: 223.65m (15.9%).',
   trade: 'Goods trade at current prices, General Administration of Customs. 2025 surplus: ¥8.51 trillion (about $1.19 trillion).',
+  partners: 'Biggest partners, 2025 (Customs, January 2026): ASEAN ¥7.55tn (16.6% of all trade), EU ¥5.93tn (13.0%), United States ¥4.01tn (8.8%). Trade with Belt and Road countries was ¥23.6tn, 51.9% of the total.',
   income: 'Per-capita disposable income, 2025: ¥43,377, up 5.0% in real terms. Urban ¥56,502; rural ¥24,456.',
+  jobless: 'The surveyed urban unemployment rate starts in 2018 (2018: 4.9%, 2019: 5.2%). The older registered urban rate was 4.05% in 2015, 4.02% in 2016 and 3.90% in 2017.',
 };
