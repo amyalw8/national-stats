@@ -26,6 +26,31 @@ export const JOBLESS = [null, null, null, 4.9, 5.2, 5.6, 5.1, 5.6, 5.2, 5.1, 5.2
 export const EXPORTS = [14117, 13842, 15330, 16424, 17234, 17933, 21735, 23965, 23773, 25455, 26990];
 export const IMPORTS = [10434, 10497, 12456, 14091, 14314, 14224, 17365, 18100, 17985, 18394, 18480];
 
+// United States, 2015–2025 — World Bank, World Development Indicators
+// (WDI release 2026-11-11). GDP and trade in current US dollars; population is
+// the midyear estimate; CPI is annual consumer-price inflation; unemployment is
+// the modelled ILO estimate as a share of the labour force. Two series are not
+// yet published for 2025 in WDI (CPI, goods-and-services trade), so those
+// entries are null and shown as "not yet published" on the site.
+export const US_GDP_USD_BN = [18295, 18805, 19612, 20657, 21540, 21375, 23726, 26055, 27812, 29298, 30770];
+export const US_GDP_PC_USD = [56849, 57977, 60048, 62876, 65228, 64465, 71441, 78009, 82587, 86170, 90027];
+export const US_POP_M = [321.82, 324.35, 326.61, 328.53, 330.23, 331.58, 332.10, 334.00, 336.76, 340.00, 341.78];
+export const US_CPI = [0.12, 1.26, 2.13, 2.44, 1.81, 1.23, 4.70, 8.00, 4.12, 2.95, null];
+export const US_JOBLESS = [5.28, 4.87, 4.36, 3.90, 3.67, 8.06, 5.35, 3.65, 3.64, 4.02, 4.20];
+export const US_EXPORTS_BN = [2271, 2236, 2388, 2538, 2539, 2164, 2569, 3037, 3078, 3219, null];
+export const US_IMPORTS_BN = [2795, 2739, 2932, 3131, 3117, 2782, 3418, 3974, 3860, 4114, null];
+
+// Public money, 2015–2025. General public budget revenue and expenditure,
+// billion yuan (Ministry of Finance budget reports and the NBS statistical
+// communiqués; 2025 is the executive accounts). Broad money M2 at year end,
+// trillion yuan (People's Bank of China financial statistics reports).
+// Foreign-exchange reserves at year end, billion US dollars (State
+// Administration of Foreign Exchange).
+export const FISCAL_REVENUE_BN = [15222, 15955, 17257, 18335, 19038, 18285, 20254, 20370, 21678, 21970, 21605];
+export const FISCAL_EXPENDITURE_BN = [17577, 18784, 20330, 22091, 23886, 24562, 24632, 26061, 27457, 28461, 28740];
+export const M2_TN = [139.23, 155.01, 167.68, 182.67, 198.65, 218.68, 238.29, 266.43, 292.27, 313.53, 340.29];
+export const FX_RESERVES_BN = [3330, 3011, 3140, 3073, 3108, 3217, 3250, 3128, 3240, 3202, 3358];
+
 // 2025 in more detail (preliminary, NBS statistical communiqué, Feb 2026).
 export const FACTS_2025 = {
   gdpTrillion: 140.19,
@@ -163,4 +188,6 @@ export const NOTES = {
   partners: 'Biggest partners, 2025 (Customs, January 2026): ASEAN ¥7.55tn (16.6% of all trade), EU ¥5.93tn (13.0%), United States ¥4.01tn (8.8%). Trade with Belt and Road countries was ¥23.6tn, 51.9% of the total.',
   income: 'Per-capita disposable income, 2025: ¥43,377, up 5.0% in real terms. Urban ¥56,502; rural ¥24,456.',
   jobless: 'The surveyed urban unemployment rate starts in 2018 (2018: 4.9%, 2019: 5.2%). The older registered urban rate was 4.05% in 2015, 4.02% in 2016 and 3.90% in 2017.',
+  fiscal: 'General public budget: revenue ¥21.60 trillion in 2025, down 1.7% on 2024 — the first fall since 2020 — against expenditure of ¥28.74 trillion, so spending exceeded revenue by ¥7.14 trillion. M2 was ¥340.29 trillion at the end of 2025 (+8.5%); foreign-exchange reserves were $3.36 trillion. Sources: Ministry of Finance budget reports, NBS statistical communiqués, People\u2019s Bank of China, State Administration of Foreign Exchange.',
+  compare: 'United States figures: World Bank, World Development Indicators (release 2026-11-11). Currencies differ — China in yuan, the United States in dollars — except that the NBS communiqué also publishes China\u2019s 2025 GDP in dollars ($19.63 trillion). China\u2019s trade is goods only (Customs); the US trade figures are goods and services, so the two trade columns are not like-for-like. US CPI and US trade for 2025 are not yet published in WDI.',
 };
