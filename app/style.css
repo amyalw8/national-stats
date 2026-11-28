@@ -60,6 +60,14 @@ main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 32px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #edf0f5; }
 th { color: #14315c; font-size: 13px; text-transform: uppercase; letter-spacing: .3px; cursor: pointer; user-select: none; }
+th.nosort { cursor: default; }
+.btn {
+  font-size: 14px; font-weight: 600; padding: 8px 14px; border: 1px solid #14315c;
+  background: #14315c; color: #fff; border-radius: 6px; cursor: pointer;
+}
+.btn:hover { background: #1e4066; }
+.pick { display: block; margin-top: 10px; font-size: 13px; color: #5a6b84; cursor: pointer; }
+.pick input { margin-right: 6px; accent-color: #c8402a; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 tbody tr:hover { background: #f8fafc; }
 .donut-wrap { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
